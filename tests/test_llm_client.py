@@ -47,7 +47,7 @@ def test_prompt_has_system_and_user_and_delimiters():
     msgs = build_messages("hello", 2, "ru")
     assert [m["role"] for m in msgs] == ["system", "user"]
     assert "<text>\nhello\n</text>" in msgs[1]["content"]
-    assert "2 sentence" in msgs[1]["content"] and "Russian" in msgs[1]["content"]
+    assert "не более 2" in msgs[1]["content"] and "русский" in msgs[1]["content"]
 
 
 def test_success_parses_response_and_sends_auth_header():

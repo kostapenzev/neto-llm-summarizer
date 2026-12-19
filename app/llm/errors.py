@@ -32,6 +32,6 @@ class LLMNetworkError(LLMError):
 
 
 class LLMServerError(LLMError):
-    """429 / 5xx."""
+    """Ответ 429 (лимит запросов) или 5xx (сбой на стороне модели)."""
 
     retryable = True
