@@ -24,7 +24,7 @@ _LIST_MARKER = re.compile(r"^\s*(?:#{1,6}\s+|[-*•]\s+|\d+[.)]\s+)")
 def clean_summary(raw: object, *, max_sentences: int, max_chars: int, min_chars: int) -> str:
     """Возвращает очищенную суммаризацию или бросает InvalidLLMOutputError."""
     if not isinstance(raw, str) or not raw.strip():
-        raise InvalidLLMOutputError("Model returned an empty response")
+        raise InvalidLLMOutputError("Модель вернула пустой ответ")
 
     text = re.sub(r"```[a-zA-Z]*", "", raw.replace("\r", ""))
     lines = [_LIST_MARKER.sub("", line).strip() for line in text.split("\n")]
@@ -39,7 +39,7 @@ def clean_summary(raw: object, *, max_sentences: int, max_chars: int, min_chars:
     text = truncate(text, max_chars)
 
     if len(text) < min_chars:
-        raise InvalidLLMOutputError("Model response is too short after cleaning")
+        raise InvalidLLMOutputError("Ответ модели слишком короткий после очистки")
     return text
 
 

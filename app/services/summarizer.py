@@ -94,7 +94,7 @@ class SummarizerService:
                 None,
                 True,
                 elapsed(),
-                warning="LLM unavailable: returned extractive summary (first sentences).",
+                warning="LLM недоступна: возвращён экстрактивный пересказ (первые предложения).",
             )
 
         if self._cache is not None:

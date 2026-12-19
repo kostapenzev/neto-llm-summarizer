@@ -8,17 +8,19 @@ KW = dict(max_sentences=3, max_chars=500, min_chars=10)
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        ("  Hello world, this is fine.  ", "Hello world, this is fine."),
-        ("Summary: The cat sat on the mat.", "The cat sat on the mat."),
+        ("  Привет, мир, всё в порядке.  ", "Привет, мир, всё в порядке."),
+        ("Краткое содержание: Кошка спит дома.", "Кошка спит дома."),
         ("Вот краткое содержание: Кошка спит дома.", "Кошка спит дома."),
-        ("**Bold** text is here.", "Bold text is here."),
+        # англоязычная преамбула тоже убирается: модель может ответить на любом языке
+        ("Summary: The cat sat on the mat.", "The cat sat on the mat."),
+        ("**Жирный** текст здесь.", "Жирный текст здесь."),
         (
-            "# Title\n- First point here.\n- Second point here.",
-            "Title First point here. Second point here.",
+            "# Заголовок\n- Первый пункт здесь.\n- Второй пункт здесь.",
+            "Заголовок Первый пункт здесь. Второй пункт здесь.",
         ),
-        ("```\nCode-ish answer here.\n```", "Code-ish answer here."),
-        ('"Quoted answer goes here."', "Quoted answer goes here."),
-        ("Multiple   spaces\n\nand\nnewlines here.", "Multiple spaces and newlines here."),
+        ("```\nОтвет в блоке кода.\n```", "Ответ в блоке кода."),
+        ('"Ответ в кавычках здесь."', "Ответ в кавычках здесь."),
+        ("Несколько   пробелов\n\nи\nпереносов строк.", "Несколько пробелов и переносов строк."),
     ],
 )
 def test_clean(raw, expected):
@@ -26,25 +28,26 @@ def test_clean(raw, expected):
 
 
 def test_limits_sentences():
-    assert (
-        clean_summary(
-            "One is here. Two is here. Three is here.", max_sentences=2, max_chars=500, min_chars=1
-        )
-        == "One is here. Two is here."
+    out = clean_summary(
+        "Первое предложение. Второе предложение. Третье предложение.",
+        max_sentences=2,
+        max_chars=500,
+        min_chars=1,
     )
+    assert out == "Первое предложение. Второе предложение."
 
 
 def test_truncates_long_output():
-    out = clean_summary("word " * 200, max_sentences=3, max_chars=50, min_chars=1)
+    out = clean_summary("слово " * 200, max_sentences=3, max_chars=50, min_chars=1)
     assert len(out) <= 50 and out.endswith("…")
 
 
-@pytest.mark.parametrize("raw", ["", "   ", None, 42, "ok"])
+@pytest.mark.parametrize("raw", ["", "   ", None, 42, "ок"])
 def test_invalid_output_raises(raw):
     with pytest.raises(InvalidLLMOutputError):
         clean_summary(raw, **KW)
 
 
 def test_fallback_takes_first_sentences():
-    src = "First one. Second one! Third one? Fourth."
-    assert fallback_summary(src, max_sentences=2, max_chars=100) == "First one. Second one!"
+    src = "Первое. Второе! Третье? Четвёртое."
+    assert fallback_summary(src, max_sentences=2, max_chars=100) == "Первое. Второе!"

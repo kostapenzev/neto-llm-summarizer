@@ -47,7 +47,7 @@ class LLMClient:
 
     async def complete(self, messages: list[dict[str, str]]) -> LLMResult:
         if not self._s.has_api_key:
-            raise LLMNotConfiguredError("LLM_API_KEY is not set")
+            raise LLMNotConfiguredError("Не задан LLM_API_KEY")
 
         attempts = self._s.llm_max_retries + 1
         last: LLMError | None = None
@@ -101,26 +101,26 @@ class LLMClient:
             ) as client:
                 resp = await client.post(url, json=payload, headers=headers)
         except httpx.TimeoutException as exc:
-            raise LLMTimeoutError(f"LLM timeout after {self._s.llm_timeout_seconds}s") from exc
+            raise LLMTimeoutError(f"Таймаут ответа LLM ({self._s.llm_timeout_seconds} с)") from exc
         except httpx.TransportError as exc:
-            raise LLMNetworkError(f"Network error: {type(exc).__name__}") from exc
+            raise LLMNetworkError(f"Сетевая ошибка: {type(exc).__name__}") from exc
 
         status = resp.status_code
         if status in (401, 403):
-            raise LLMAuthError(f"LLM rejected credentials (HTTP {status})")
+            raise LLMAuthError(f"LLM отклонила учётные данные (HTTP {status})")
         if status == 429 or status >= 500:
-            raise LLMServerError(f"LLM upstream error (HTTP {status})")
+            raise LLMServerError(f"Сбой на стороне LLM (HTTP {status})")
         if status >= 400:
-            raise LLMRequestError(f"LLM rejected request (HTTP {status})")
+            raise LLMRequestError(f"LLM отклонила запрос (HTTP {status})")
 
         try:
             data = resp.json()
             text = data["choices"][0]["message"]["content"]
             usage = data.get("usage") or {}
         except (ValueError, KeyError, IndexError, TypeError) as exc:
-            raise LLMBadResponseError("Unexpected LLM response structure") from exc
+            raise LLMBadResponseError("Неожиданная структура ответа LLM") from exc
         if not isinstance(text, str):
-            raise LLMBadResponseError("LLM response content is not a string")
+            raise LLMBadResponseError("Содержимое ответа LLM не является строкой")
 
         return LLMResult(
             text=text,

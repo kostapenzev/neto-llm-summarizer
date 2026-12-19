@@ -19,15 +19,18 @@ def build(handler, **settings_kw):
 
 
 def test_markdown_answer_is_cleaned():
-    raw = "**Summary:** - Python is readable.\n- It has batteries included. Extra third sentence."
+    raw = (
+        "**Краткое содержание:** - Python удобен для чтения.\n"
+        "- В комплекте большая библиотека. Лишнее третье предложение."
+    )
     tc = build(lambda r: httpx.Response(200, json={"choices": [{"message": {"content": raw}}]}))
     body = tc.post("/summarize", json={"text": LONG_TEXT, "max_sentences": 2}).json()
-    assert body["summary"] == "Python is readable. It has batteries included."
+    assert body["summary"] == "Python удобен для чтения. В комплекте большая библиотека."
 
 
 def test_network_down_gives_fallback():
     def handler(req):
-        raise httpx.ConnectError("network is down", request=req)
+        raise httpx.ConnectError("сеть отключена", request=req)
 
     body = build(handler).post("/summarize", json={"text": LONG_TEXT}).json()
     assert body["source"] == "fallback" and body["degraded"] is True

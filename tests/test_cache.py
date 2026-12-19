@@ -94,7 +94,7 @@ def test_cache_disabled():
 def test_fallback_is_not_cached():
     from app.llm.errors import LLMNetworkError
 
-    llm = FakeLLM(error=LLMNetworkError("down"))
+    llm = FakeLLM(error=LLMNetworkError("сеть недоступна"))
     client = TestClient(create_app(make_settings(), llm, TTLCache(300, 100)))
     client.post("/summarize", json={"text": LONG_TEXT})
     llm.error = None  # модель «ожила»

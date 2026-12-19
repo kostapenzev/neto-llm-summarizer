@@ -60,6 +60,18 @@ def test_unknown_route_uses_error_envelope(client):
     r = client.get("/nope")
     assert r.status_code == 404
     assert r.json()["error"]["code"] == "http_error"
+    assert r.json()["error"]["message"] == "Ресурс не найден"
+
+
+def test_validation_messages_are_in_russian(client):
+    r = client.post(URL, json={"text": LONG_TEXT, "max_sentences": 50, "foo": 1, "language": "de"})
+    messages = {d["field"]: d["message"] for d in r.json()["error"]["details"]}
+    assert messages["max_sentences"] == "Значение должно быть не больше 10"
+    assert messages["foo"] == "Лишнее поле не допускается"
+    assert messages["language"].startswith("Недопустимое значение")
+    assert client.post(URL, json={}).json()["error"]["details"][0]["message"] == (
+        "Обязательное поле отсутствует"
+    )
 
 
 def test_llm_failure_returns_fallback(settings):
@@ -67,14 +79,14 @@ def test_llm_failure_returns_fallback(settings):
 
     from app.main import create_app
 
-    app = create_app(settings, FakeLLM(error=LLMTimeoutError("boom")))
+    app = create_app(settings, FakeLLM(error=LLMTimeoutError("таймаут")))
     r = TestClient(app).post(URL, json={"text": LONG_TEXT, "max_sentences": 2})
     assert r.status_code == 200
     body = r.json()
     assert body["source"] == "fallback"
     assert body["degraded"] is True
     assert body["summary"] == (
-        "Python is a high-level programming language. It emphasizes code readability."
+        "Python — это высокоуровневый язык программирования. Он делает упор на читаемость кода."
     )
     assert body["warning"]
 
@@ -86,7 +98,7 @@ def test_fallback_disabled_returns_503():
     from tests.conftest import make_settings
 
     s = make_settings(fallback_enabled=False)
-    app = create_app(s, FakeLLM(error=UpstreamError("down")))
+    app = create_app(s, FakeLLM(error=UpstreamError("сбой")))
     r = TestClient(app).post(URL, json={"text": LONG_TEXT})
     assert r.status_code == 503
     assert r.json()["error"]["code"] == "llm_unavailable"
@@ -98,11 +110,11 @@ def test_unexpected_exception_returns_500():
     from app.main import create_app
     from tests.conftest import make_settings
 
-    app = create_app(make_settings(), FakeLLM(error=RuntimeError("bug")))
+    app = create_app(make_settings(), FakeLLM(error=RuntimeError("баг")))
     r = TestClient(app).post(URL, json={"text": LONG_TEXT})
     assert r.status_code == 500
     assert r.json()["error"]["code"] == "internal_error"
-    assert "bug" not in r.text  # внутренности не утекают наружу
+    assert "баг" not in r.text  # внутренности не утекают наружу
 
 
 def test_request_id_is_propagated(client):

@@ -15,10 +15,10 @@ from app.llm.errors import (
 from app.llm.prompts import build_messages
 from tests.conftest import make_settings
 
-MSGS = build_messages("some text", 2, "auto")
+MSGS = build_messages("какой-то текст", 2, "auto")
 
 
-def ok_response(text="Done."):
+def ok_response(text="Готово."):
     return httpx.Response(
         200,
         json={
@@ -44,9 +44,9 @@ def make_client(handler, retries=2):
 
 
 def test_prompt_has_system_and_user_and_delimiters():
-    msgs = build_messages("hello", 2, "ru")
+    msgs = build_messages("привет", 2, "ru")
     assert [m["role"] for m in msgs] == ["system", "user"]
-    assert "<text>\nhello\n</text>" in msgs[1]["content"]
+    assert "<text>\nпривет\n</text>" in msgs[1]["content"]
     assert "не более 2" in msgs[1]["content"] and "русский" in msgs[1]["content"]
 
 
@@ -60,7 +60,7 @@ def test_success_parses_response_and_sends_auth_header():
 
     c, _ = make_client(handler)
     res = asyncio.run(c.complete(MSGS))
-    assert res.text == "Done." and res.prompt_tokens == 5
+    assert res.text == "Готово." and res.prompt_tokens == 5
     assert seen["auth"] == "Bearer test-key"
     assert seen["url"].endswith("/chat/completions")
 
@@ -81,7 +81,7 @@ def test_timeout_is_retried_then_raised():
 
     def handler(req):
         calls.append(1)
-        raise httpx.ReadTimeout("slow", request=req)
+        raise httpx.ReadTimeout("медленно", request=req)
 
     c, sleeps = make_client(handler, retries=2)
     with pytest.raises(LLMTimeoutError):
@@ -92,7 +92,7 @@ def test_timeout_is_retried_then_raised():
 
 def test_network_error_maps_to_llm_network_error():
     def handler(req):
-        raise httpx.ConnectError("refused", request=req)
+        raise httpx.ConnectError("отказ в соединении", request=req)
 
     c, _ = make_client(handler, retries=0)
     with pytest.raises(LLMNetworkError):
@@ -100,9 +100,9 @@ def test_network_error_maps_to_llm_network_error():
 
 
 def test_5xx_then_success_recovers():
-    responses = iter([httpx.Response(503), httpx.Response(429), ok_response("Recovered.")])
+    responses = iter([httpx.Response(503), httpx.Response(429), ok_response("Восстановлено.")])
     c, _ = make_client(lambda req: next(responses), retries=2)
-    assert asyncio.run(c.complete(MSGS)).text == "Recovered."
+    assert asyncio.run(c.complete(MSGS)).text == "Восстановлено."
 
 
 def test_5xx_exhausts_retries():

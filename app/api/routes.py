@@ -31,9 +31,13 @@ async def summarize(payload: SummarizeRequest, request: Request) -> SummarizeRes
     s = request.app.state.settings
     n = len(payload.text)
     if n < s.input_min_chars:
-        raise InputValidationError(f"text must be at least {s.input_min_chars} characters", "text")
+        raise InputValidationError(
+            f"Текст должен содержать не менее {s.input_min_chars} символов", "text"
+        )
     if n > s.input_max_chars:
-        raise InputValidationError(f"text must be at most {s.input_max_chars} characters", "text")
+        raise InputValidationError(
+            f"Текст должен содержать не более {s.input_max_chars} символов", "text"
+        )
 
     logger.info(
         "summarize_request",
