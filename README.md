@@ -26,7 +26,7 @@ app/
 ├── llm/                    # LLM-модуль: prompts.py, client.py (таймауты, ретраи), errors.py
 ├── postprocess/            # cleaner.py (проверка и очистка ответа, fallback), text.py
 └── config/                 # settings.py (env), profiles.py (dev/prod)
-tests/                      # pytest (65 тестов, покрытие ~99%)
+tests/                      # pytest (66 тестов, покрытие ~99%)
 scripts/                    # mock_llm_server.py, demo.sh
 .github/workflows/ci.yml    # CI: lint + tests + проверка зависимостей
 ```
