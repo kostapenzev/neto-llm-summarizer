@@ -1,6 +1,6 @@
 # Тестирование и подтверждение работоспособности
 
-Проверено: `ruff check .` ✅, `ruff format --check .` ✅, `pytest` → **66 passed**, покрытие **~99%**.
+Проверено: `ruff check .` ✅, `ruff format --check .` ✅, `pytest` → **71 passed**, покрытие **~99%**.
 Сквозной прогон на реально запущенном сервисе с mock-LLM — `docs/DEMO_RUN.txt`
 (воспроизводится командой `bash scripts/demo.sh`).
 
@@ -22,6 +22,9 @@
 | 12 | Логи: этапы, `request_id`, JSON, ключ не логируется | ✅ | ✅ | `test_key_stages_are_logged`, `test_logging.py`, `test_api_key_never_logged` |
 | 13 | Пост-обработка (markdown, преамбулы, лимиты) | ✅ | ✅ | `tests/test_postprocess.py` |
 | 14 | Профили dev/prod, приоритет env над профилем | ✅ | ✅ | `test_prod_profile_hides_docs_and_uses_json_logs` |
+| 15 | Текст со вставкой `</text>` не выходит за границу промпта | один `<text>` и один `</text>`, спецсимволы экранированы | ✅ | `test_prompt_cannot_break_out_of_text_boundary` |
+| 16 | Текст пользователя не попадает в логи даже на DEBUG | ✅ | ✅ | `test_user_text_is_never_logged_even_at_debug` |
+| 17 | Обновление существующего ключа кеша не вытесняет чужие записи | ✅ | ✅ | `test_updating_existing_key_does_not_evict_other_entries` |
 
 ## Скриншоты / видео
 
