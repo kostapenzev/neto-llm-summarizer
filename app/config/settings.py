@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 
     # Параметры LLM
     llm_api_key: SecretStr | None = None
-    llm_base_url: str = "https://api.openai.com/v1"
+    llm_base_url: str = "https://api.groq.com/openai/v1/"
     llm_model: str = "openai/gpt-oss-120b"
     llm_timeout_seconds: float = Field(20.0, gt=0)
     llm_max_retries: int = Field(2, ge=0, le=5)
