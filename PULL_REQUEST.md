@@ -25,7 +25,7 @@ POST /summarize → api (Pydantic + длина) → services.SummarizerService
 middleware `X-Request-ID`; CI (ruff + pytest 3.11/3.12 + `pip check` + smoke-импорт); 65 тестов (~99% покрытия);
 mock-LLM и demo-скрипт; README, TESTING.md, `.env.example`.
 
-## Чек-лист самопроверки
+## Чек-лист
 - [x] Сервис запускается одной командой (`uvicorn app.main:app`), README содержит полную инструкцию
 - [x] Структура проекта логична (api / services / llm / postprocess / config / tests)
 - [x] Валидация входных данных → 422 с понятным телом ошибки
