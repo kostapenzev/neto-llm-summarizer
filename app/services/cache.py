@@ -36,12 +36,13 @@ class TTLCache:
         return value
 
     def set(self, key: str, value: Any) -> None:
-        if len(self._data) >= self._max:
+        if key in self._data:
+            del self._data[key]  # обновление: освобождаем свой слот, чужие записи не трогаем
+        elif len(self._data) >= self._max:
             self.purge_expired()
         while len(self._data) >= self._max:
-            self._data.popitem(last=False)  # вытеснение самой старой
-        self._data[key] = (self._clock() + self._ttl, value)
-        self._data.move_to_end(key)
+            self._data.popitem(last=False)  # вытеснение самой старой (только для нового ключа)
+        self._data[key] = (self._clock() + self._ttl, value)  # вставка в конец = самая свежая
 
     def purge_expired(self) -> int:
         now = self._clock()

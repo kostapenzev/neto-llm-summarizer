@@ -164,3 +164,23 @@ def test_openapi_is_documented_in_russian(client):
         assert english not in raw
     props = spec["components"]["schemas"]["SummarizeResponse"]["properties"]
     assert all(p.get("description") for p in props.values())
+
+
+def test_user_text_is_never_logged_even_at_debug(caplog):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+    from tests.conftest import make_settings
+
+    secret = "паспорт 4510 123456 и карта 4111 1111 1111 1111"
+    settings = make_settings(app_env="dev", log_level="DEBUG")
+    client = TestClient(create_app(settings, FakeLLM()))
+    with caplog.at_level(logging.DEBUG):
+        r = client.post(URL, json={"text": f"Конфиденциально: {secret}. Ещё немного текста."})
+    assert r.status_code == 200
+    for record in caplog.records:
+        assert "4510" not in str(record.__dict__) and "4111" not in str(record.__dict__)
+    events = {rec.getMessage() for rec in caplog.records}
+    assert "prompt_full" not in events
+    built = next(rec for rec in caplog.records if rec.getMessage() == "prompt_built")
+    assert built.prompt_chars > built.input_chars  # метаданные о промпте логируются

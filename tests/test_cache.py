@@ -100,3 +100,27 @@ def test_fallback_is_not_cached():
     llm.error = None  # модель «ожила»
     r = client.post("/summarize", json={"text": LONG_TEXT}).json()
     assert r["source"] == "llm"
+
+
+def test_updating_existing_key_does_not_evict_other_entries():
+    cache = TTLCache(ttl_seconds=100, max_entries=2)
+    cache.set("a", 1)
+    cache.set("b", 2)
+    cache.set("b", 20)  # обновляем более свежий ключ
+    assert len(cache) == 2
+    assert cache.get("a") == 1 and cache.get("b") == 20
+    cache.set("a", 10)  # обновляем самый старый ключ
+    assert len(cache) == 2 and cache.get("b") == 20 and cache.get("a") == 10
+
+
+def test_update_refreshes_ttl_and_recency():
+    clock = Clock()
+    cache = TTLCache(ttl_seconds=10, max_entries=2, clock=clock)
+    cache.set("a", 1)
+    cache.set("b", 2)
+    clock.now = 5
+    cache.set("a", 11)  # "a" теперь самая свежая, TTL отсчитывается заново
+    cache.set("c", 3)  # вытесняется "b", а не "a"
+    assert cache.get("b") is None and cache.get("a") == 11 and cache.get("c") == 3
+    clock.now = 14
+    assert cache.get("a") == 11  # прожила дольше исходных 10 с благодаря обновлению

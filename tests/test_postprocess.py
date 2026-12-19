@@ -51,3 +51,9 @@ def test_invalid_output_raises(raw):
 def test_fallback_takes_first_sentences():
     src = "Первое. Второе! Третье? Четвёртое."
     assert fallback_summary(src, max_sentences=2, max_chars=100) == "Первое. Второе!"
+
+
+def test_unescapes_entities_from_model_answer():
+    assert clean_summary("Условие a &lt; b и c &amp; d выполняется.", **KW) == (
+        "Условие a < b и c & d выполняется."
+    )

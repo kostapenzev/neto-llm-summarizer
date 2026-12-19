@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import re
 
 from app.errors import UpstreamError
@@ -26,7 +27,8 @@ def clean_summary(raw: object, *, max_sentences: int, max_chars: int, min_chars:
     if not isinstance(raw, str) or not raw.strip():
         raise InvalidLLMOutputError("Модель вернула пустой ответ")
 
-    text = re.sub(r"```[a-zA-Z]*", "", raw.replace("\r", ""))
+    text = html.unescape(raw.replace("\r", ""))  # модель могла повторить экранирование из промпта
+    text = re.sub(r"```[a-zA-Z]*", "", text)
     lines = [_LIST_MARKER.sub("", line).strip() for line in text.split("\n")]
     text = " ".join(line for line in lines if line)
     text = re.sub(r"(\*\*|__|`)", "", text)

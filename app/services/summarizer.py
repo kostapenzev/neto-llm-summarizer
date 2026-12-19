@@ -63,11 +63,15 @@ class SummarizerService:
             logger.info("cache_miss", extra={"cache_key": key[:12]})
 
         messages = build_messages(normalized, max_sentences, language)
+        # Текст пользователя и промпт НЕ логируются ни на одном уровне: только метаданные.
         logger.info(
             "prompt_built",
-            extra={"prompt_version": PROMPT_VERSION, "input_chars": len(normalized)},
+            extra={
+                "prompt_version": PROMPT_VERSION,
+                "input_chars": len(normalized),
+                "prompt_chars": sum(len(m["content"]) for m in messages),
+            },
         )
-        logger.debug("prompt_full", extra={"messages": messages})
 
         try:
             llm_result = await self._llm.complete(messages)

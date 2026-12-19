@@ -19,3 +19,6 @@ logs/
 *.log
 .idea/
 .vscode/
+
+# macOS
+.DS_Store
