@@ -23,6 +23,31 @@ from app.services.summarizer import LLMProtocol, SummarizerService
 logger = logging.getLogger(__name__)
 _RID_OK = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
+_HTTP_MESSAGES = {404: "Ресурс не найден", 405: "Метод не поддерживается"}
+_VALIDATION_MESSAGES = {
+    "missing": "Обязательное поле отсутствует",
+    "extra_forbidden": "Лишнее поле не допускается",
+    "string_type": "Значение должно быть строкой",
+    "int_type": "Значение должно быть целым числом",
+    "int_parsing": "Значение должно быть целым числом",
+    "json_invalid": "Некорректный JSON в теле запроса",
+    "model_attributes_type": "Тело запроса должно быть JSON-объектом",
+    "dict_type": "Тело запроса должно быть JSON-объектом",
+}
+
+
+def _translate_validation_error(err: dict) -> str:
+    """Переводит стандартные сообщения Pydantic на русский."""
+    kind, ctx = err["type"], err.get("ctx") or {}
+    if kind == "less_than_equal":
+        return f"Значение должно быть не больше {ctx.get('le')}"
+    if kind == "greater_than_equal":
+        return f"Значение должно быть не меньше {ctx.get('ge')}"
+    if kind == "literal_error":
+        expected = str(ctx.get("expected", "")).replace(" or ", " или ")
+        return f"Недопустимое значение. Допустимо: {expected}"
+    return _VALIDATION_MESSAGES.get(kind, err["msg"])
+
 
 def _error(request: Request, status: int, code: str, message: str, details=None) -> JSONResponse:
     body = {
@@ -45,7 +70,7 @@ def create_app(
     configure_logging(settings.log_level, settings.log_format)
 
     app = FastAPI(
-        title="LLM Summarizer",
+        title="LLM-суммаризатор",
         version="1.0.0",
         docs_url="/docs" if settings.docs_enabled else None,
         redoc_url=None,
@@ -73,7 +98,7 @@ def create_app(
             response = await call_next(request)
         except Exception:
             logger.exception("unhandled_error")
-            response = _error(request, 500, "internal_error", "Internal server error")
+            response = _error(request, 500, "internal_error", "Внутренняя ошибка сервера")
         response.headers["X-Request-ID"] = rid
         logger.info(
             "request_completed",
@@ -88,11 +113,16 @@ def create_app(
     @app.exception_handler(RequestValidationError)
     async def on_schema_error(request: Request, exc: RequestValidationError):
         details = [
-            {"field": ".".join(str(p) for p in e["loc"][1:]) or "body", "message": e["msg"]}
+            {
+                "field": "body"
+                if e["type"] == "json_invalid"
+                else ".".join(str(p) for p in e["loc"][1:]) or "body",
+                "message": _translate_validation_error(e),
+            }
             for e in exc.errors()
         ]
         logger.warning("validation_failed", extra={"errors": len(details)})
-        return _error(request, 422, "validation_error", "Invalid request", details)
+        return _error(request, 422, "validation_error", "Некорректный запрос", details)
 
     @app.exception_handler(InputValidationError)
     async def on_input_error(request: Request, exc: InputValidationError):
@@ -102,11 +132,12 @@ def create_app(
 
     @app.exception_handler(UpstreamError)
     async def on_upstream_error(request: Request, exc: UpstreamError):
-        return _error(request, exc.status_code, exc.code, "LLM service is unavailable")
+        return _error(request, exc.status_code, exc.code, "Сервис LLM недоступен")
 
     @app.exception_handler(StarletteHTTPException)
     async def on_http_error(request: Request, exc: StarletteHTTPException):
-        return _error(request, exc.status_code, "http_error", str(exc.detail))
+        message = _HTTP_MESSAGES.get(exc.status_code, str(exc.detail))
+        return _error(request, exc.status_code, "http_error", message)
 
     return app
 

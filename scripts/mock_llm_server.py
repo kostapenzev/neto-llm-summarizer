@@ -17,7 +17,7 @@ DELAY = float(os.getenv("MOCK_DELAY_SECONDS", "1.0"))
 @app.post("/v1/chat/completions")
 async def chat(request: Request, authorization: str | None = Header(default=None)):
     if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(401, "missing key")
+        raise HTTPException(401, "ключ API не передан")
     body = await request.json()
     user = body["messages"][-1]["content"]
     text = re.search(r"<text>\n(.*)\n</text>", user, re.S).group(1)
@@ -25,6 +25,8 @@ async def chat(request: Request, authorization: str | None = Header(default=None
     await asyncio.sleep(DELAY)
     return {
         "model": body.get("model", "mock-model"),
-        "choices": [{"message": {"role": "assistant", "content": "Summary: " + " ".join(first)}}],
+        "choices": [
+            {"message": {"role": "assistant", "content": "Краткое содержание: " + " ".join(first)}}
+        ],
         "usage": {"prompt_tokens": len(text) // 4, "completion_tokens": 30},
     }

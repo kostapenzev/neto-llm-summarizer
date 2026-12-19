@@ -16,9 +16,9 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - name: Ruff lint
+      - name: Линтер Ruff
         run: ruff check .
-      - name: Ruff format check
+      - name: Проверка форматирования Ruff
         run: ruff format --check .
 
   test:
@@ -33,13 +33,13 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - name: Install dependencies
+      - name: Установка зависимостей
         run: pip install -r requirements-dev.txt
-      - name: Check dependency consistency
+      - name: Проверка согласованности зависимостей
         run: pip check
-      - name: Smoke import (app builds without secrets)
+      - name: Smoke-импорт (приложение собирается без секретов)
         run: python -c "from app.main import app; print('app ok:', app.title)"
-      - name: Tests
+      - name: Тесты
         run: pytest --cov=app --cov-report=term-missing
         env:
           LLM_API_KEY: ""   # тесты не ходят во внешнюю сеть и не требуют секретов

@@ -4,7 +4,7 @@
 set -u
 cd "$(dirname "$0")/.."
 mkdir -p logs
-TEXT='Python is a high-level programming language. It emphasizes code readability and simplicity. It supports multiple programming paradigms. It ships with a large standard library.'
+TEXT='Python — это высокоуровневый язык программирования. Он делает упор на читаемость и простоту кода. Он поддерживает несколько парадигм программирования. У него большая стандартная библиотека.'
 pj() { python -m json.tool --no-ensure-ascii; }
 req() { curl -s -w '\nHTTP %{http_code}  time=%{time_total}s\n' -X POST "$1/summarize" -H 'Content-Type: application/json' -d "$2"; }
 

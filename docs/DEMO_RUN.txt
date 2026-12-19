@@ -1,54 +1,54 @@
 === 1. Корректный запрос -> успешный ответ (source=llm) ===
-{"summary":"Python is a high-level programming language. It emphasizes code readability and simplicity.","source":"llm","cached":false,"degraded":false,"model":"gpt-4o-mini","latency_ms":1051,"request_id":"9802a933ff674f20","warning":null}
-HTTP 200  time=1.053170s
+{"summary":"Python — это высокоуровневый язык программирования. Он делает упор на читаемость и простоту кода.","source":"llm","cached":false,"degraded":false,"model":"gpt-4o-mini","latency_ms":1041,"request_id":"6d8dc4a077934275","warning":null}
+HTTP 200  time=1.043560s
 
 === 2. Повторный запрос -> cache hit (source=cache, быстрее) ===
-{"summary":"Python is a high-level programming language. It emphasizes code readability and simplicity.","source":"cache","cached":true,"degraded":false,"model":"gpt-4o-mini","latency_ms":0,"request_id":"32ad6467124c4da3","warning":null}
-HTTP 200  time=0.001943s
+{"summary":"Python — это высокоуровневый язык программирования. Он делает упор на читаемость и простоту кода.","source":"cache","cached":true,"degraded":false,"model":"gpt-4o-mini","latency_ms":0,"request_id":"742b1cacf8dc459e","warning":null}
+HTTP 200  time=0.001714s
 
 === 3. Ошибка ввода: слишком короткий текст -> 422 ===
-{"error":{"code":"validation_error","message":"text must be at least 20 characters","details":[{"field":"text","message":"text must be at least 20 characters"}],"request_id":"dda97c5db6984ee8"}}
-HTTP 422  time=0.001480s
+{"error":{"code":"validation_error","message":"Текст должен содержать не менее 20 символов","details":[{"field":"text","message":"Текст должен содержать не менее 20 символов"}],"request_id":"de6db46e986543ee"}}
+HTTP 422  time=0.001700s
 
 === 4. Ошибка ввода: неверный max_sentences и лишнее поле -> 422 ===
-{"error":{"code":"validation_error","message":"Invalid request","details":[{"field":"max_sentences","message":"Input should be less than or equal to 10"},{"field":"foo","message":"Extra inputs are not permitted"}],"request_id":"5a5c97aaf1924f3b"}}
-HTTP 422  time=0.001347s
+{"error":{"code":"validation_error","message":"Некорректный запрос","details":[{"field":"max_sentences","message":"Значение должно быть не больше 10"},{"field":"foo","message":"Лишнее поле не допускается"}],"request_id":"aaf42dd3d6814af9"}}
+HTTP 422  time=0.001412s
 
 === 5. Сбой внешнего вызова (сеть недоступна) -> fallback, 200 ===
-{"summary":"Python is a high-level programming language. It emphasizes code readability and simplicity.","source":"fallback","cached":false,"degraded":true,"model":null,"latency_ms":982,"request_id":"92c13edcab6d4ce2","warning":"LLM unavailable: returned extractive summary (first sentences)."}
-HTTP 200  time=0.984645s
+{"summary":"Python — это высокоуровневый язык программирования. Он делает упор на читаемость и простоту кода.","source":"fallback","cached":false,"degraded":true,"model":null,"latency_ms":978,"request_id":"cd67f6bc5ae84056","warning":"LLM недоступна: возвращён экстрактивный пересказ (первые предложения)."}
+HTTP 200  time=0.979979s
 
 === 6. Структурированные логи (JSON), основной экземпляр ===
-{"ts": "2026-12-19T11:31:45.543+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "a3ab49a3ea744687", "http_method": "GET", "path": "/health"}
-{"ts": "2026-12-19T11:31:45.546+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "a3ab49a3ea744687", "status": 200, "latency_ms": 3}
-{"ts": "2026-12-19T11:31:45.573+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "9802a933ff674f20", "http_method": "POST", "path": "/summarize"}
-{"ts": "2026-12-19T11:31:45.574+00:00", "level": "INFO", "logger": "app.api.routes", "event": "summarize_request", "request_id": "9802a933ff674f20", "chars": 175, "max_sentences": 2, "language": "auto"}
-{"ts": "2026-12-19T11:31:45.574+00:00", "level": "INFO", "logger": "app.services.summarizer", "event": "cache_miss", "request_id": "9802a933ff674f20", "cache_key": "d32f9d4bc583"}
-{"ts": "2026-12-19T11:31:45.574+00:00", "level": "INFO", "logger": "app.services.summarizer", "event": "prompt_built", "request_id": "9802a933ff674f20", "prompt_version": "v2", "input_chars": 175}
-{"ts": "2026-12-19T11:31:46.625+00:00", "level": "INFO", "logger": "app.llm.client", "event": "llm_response_received", "request_id": "9802a933ff674f20", "attempt": 1, "model": "gpt-4o-mini", "chars": 100, "prompt_tokens": 43, "completion_tokens": 30, "latency_ms": 1050}
-{"ts": "2026-12-19T11:31:46.625+00:00", "level": "INFO", "logger": "app.services.summarizer", "event": "summary_ready", "request_id": "9802a933ff674f20", "summary_chars": 91, "source": "llm"}
-{"ts": "2026-12-19T11:31:46.625+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "9802a933ff674f20", "status": 200, "latency_ms": 1052}
-{"ts": "2026-12-19T11:31:46.634+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "32ad6467124c4da3", "http_method": "POST", "path": "/summarize"}
-{"ts": "2026-12-19T11:31:46.634+00:00", "level": "INFO", "logger": "app.api.routes", "event": "summarize_request", "request_id": "32ad6467124c4da3", "chars": 175, "max_sentences": 2, "language": "auto"}
-{"ts": "2026-12-19T11:31:46.634+00:00", "level": "INFO", "logger": "app.services.summarizer", "event": "cache_hit", "request_id": "32ad6467124c4da3", "cache_key": "d32f9d4bc583"}
-{"ts": "2026-12-19T11:31:46.635+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "32ad6467124c4da3", "status": 200, "latency_ms": 1}
-{"ts": "2026-12-19T11:31:46.642+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "dda97c5db6984ee8", "http_method": "POST", "path": "/summarize"}
-{"ts": "2026-12-19T11:31:46.643+00:00", "level": "WARNING", "logger": "app.main", "event": "validation_failed", "request_id": "dda97c5db6984ee8", "field": "text", "error": "text must be at least 20 characters"}
-{"ts": "2026-12-19T11:31:46.643+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "dda97c5db6984ee8", "status": 422, "latency_ms": 1}
-{"ts": "2026-12-19T11:31:46.649+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "5a5c97aaf1924f3b", "http_method": "POST", "path": "/summarize"}
-{"ts": "2026-12-19T11:31:46.649+00:00", "level": "WARNING", "logger": "app.main", "event": "validation_failed", "request_id": "5a5c97aaf1924f3b", "errors": 2}
-{"ts": "2026-12-19T11:31:46.649+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "5a5c97aaf1924f3b", "status": 422, "latency_ms": 1}
+{"ts": "2026-12-19T11:35:39.782+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "082d366587414978", "http_method": "GET", "path": "/health"}
+{"ts": "2026-12-19T11:35:39.785+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "082d366587414978", "status": 200, "latency_ms": 3}
+{"ts": "2026-12-19T11:35:39.814+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "6d8dc4a077934275", "http_method": "POST", "path": "/summarize"}
+{"ts": "2026-12-19T11:35:39.815+00:00", "level": "INFO", "logger": "app.api.routes", "event": "summarize_request", "request_id": "6d8dc4a077934275", "chars": 189, "max_sentences": 2, "language": "auto"}
+{"ts": "2026-12-19T11:35:39.815+00:00", "level": "INFO", "logger": "app.services.summarizer", "event": "cache_miss", "request_id": "6d8dc4a077934275", "cache_key": "f0200cf48600"}
+{"ts": "2026-12-19T11:35:39.815+00:00", "level": "INFO", "logger": "app.services.summarizer", "event": "prompt_built", "request_id": "6d8dc4a077934275", "prompt_version": "v2", "input_chars": 189}
+{"ts": "2026-12-19T11:35:40.856+00:00", "level": "INFO", "logger": "app.llm.client", "event": "llm_response_received", "request_id": "6d8dc4a077934275", "attempt": 1, "model": "gpt-4o-mini", "chars": 117, "prompt_tokens": 47, "completion_tokens": 30, "latency_ms": 1041}
+{"ts": "2026-12-19T11:35:40.856+00:00", "level": "INFO", "logger": "app.services.summarizer", "event": "summary_ready", "request_id": "6d8dc4a077934275", "summary_chars": 97, "source": "llm"}
+{"ts": "2026-12-19T11:35:40.856+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "6d8dc4a077934275", "status": 200, "latency_ms": 1043}
+{"ts": "2026-12-19T11:35:40.864+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "742b1cacf8dc459e", "http_method": "POST", "path": "/summarize"}
+{"ts": "2026-12-19T11:35:40.864+00:00", "level": "INFO", "logger": "app.api.routes", "event": "summarize_request", "request_id": "742b1cacf8dc459e", "chars": 189, "max_sentences": 2, "language": "auto"}
+{"ts": "2026-12-19T11:35:40.865+00:00", "level": "INFO", "logger": "app.services.summarizer", "event": "cache_hit", "request_id": "742b1cacf8dc459e", "cache_key": "f0200cf48600"}
+{"ts": "2026-12-19T11:35:40.865+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "742b1cacf8dc459e", "status": 200, "latency_ms": 1}
+{"ts": "2026-12-19T11:35:40.871+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "de6db46e986543ee", "http_method": "POST", "path": "/summarize"}
+{"ts": "2026-12-19T11:35:40.872+00:00", "level": "WARNING", "logger": "app.main", "event": "validation_failed", "request_id": "de6db46e986543ee", "field": "text", "error": "Текст должен содержать не менее 20 символов"}
+{"ts": "2026-12-19T11:35:40.872+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "de6db46e986543ee", "status": 422, "latency_ms": 1}
+{"ts": "2026-12-19T11:35:40.878+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "aaf42dd3d6814af9", "http_method": "POST", "path": "/summarize"}
+{"ts": "2026-12-19T11:35:40.878+00:00", "level": "WARNING", "logger": "app.main", "event": "validation_failed", "request_id": "aaf42dd3d6814af9", "errors": 2}
+{"ts": "2026-12-19T11:35:40.878+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "aaf42dd3d6814af9", "status": 422, "latency_ms": 1}
 
 === 7. Логи экземпляра с недоступной сетью (ретраи + fallback) ===
-{"ts": "2026-12-19T11:31:45.564+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "4219e88017cc42d6", "http_method": "GET", "path": "/health"}
-{"ts": "2026-12-19T11:31:45.567+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "4219e88017cc42d6", "status": 200, "latency_ms": 3}
-{"ts": "2026-12-19T11:31:46.655+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "92c13edcab6d4ce2", "http_method": "POST", "path": "/summarize"}
-{"ts": "2026-12-19T11:31:46.656+00:00", "level": "INFO", "logger": "app.api.routes", "event": "summarize_request", "request_id": "92c13edcab6d4ce2", "chars": 175, "max_sentences": 2, "language": "auto"}
-{"ts": "2026-12-19T11:31:46.656+00:00", "level": "INFO", "logger": "app.services.summarizer", "event": "cache_miss", "request_id": "92c13edcab6d4ce2", "cache_key": "d32f9d4bc583"}
-{"ts": "2026-12-19T11:31:46.656+00:00", "level": "INFO", "logger": "app.services.summarizer", "event": "prompt_built", "request_id": "92c13edcab6d4ce2", "prompt_version": "v2", "input_chars": 175}
-{"ts": "2026-12-19T11:31:46.695+00:00", "level": "WARNING", "logger": "app.llm.client", "event": "llm_call_failed", "request_id": "92c13edcab6d4ce2", "attempt": 1, "max_attempts": 3, "error_type": "LLMNetworkError", "retryable": true, "latency_ms": 38}
-{"ts": "2026-12-19T11:31:47.016+00:00", "level": "WARNING", "logger": "app.llm.client", "event": "llm_call_failed", "request_id": "92c13edcab6d4ce2", "attempt": 2, "max_attempts": 3, "error_type": "LLMNetworkError", "retryable": true, "latency_ms": 20}
-{"ts": "2026-12-19T11:31:47.638+00:00", "level": "WARNING", "logger": "app.llm.client", "event": "llm_call_failed", "request_id": "92c13edcab6d4ce2", "attempt": 3, "max_attempts": 3, "error_type": "LLMNetworkError", "retryable": true, "latency_ms": 22}
-{"ts": "2026-12-19T11:31:47.638+00:00", "level": "ERROR", "logger": "app.services.summarizer", "event": "llm_pipeline_failed", "request_id": "92c13edcab6d4ce2", "error_type": "LLMNetworkError", "error": "Network error: ConnectError"}
-{"ts": "2026-12-19T11:31:47.638+00:00", "level": "WARNING", "logger": "app.services.summarizer", "event": "fallback_used", "request_id": "92c13edcab6d4ce2", "summary_chars": 91}
-{"ts": "2026-12-19T11:31:47.639+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "92c13edcab6d4ce2", "status": 200, "latency_ms": 984}
+{"ts": "2026-12-19T11:35:39.805+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "a59cecdad9b249dd", "http_method": "GET", "path": "/health"}
+{"ts": "2026-12-19T11:35:39.808+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "a59cecdad9b249dd", "status": 200, "latency_ms": 3}
+{"ts": "2026-12-19T11:35:40.884+00:00", "level": "INFO", "logger": "app.main", "event": "request_received", "request_id": "cd67f6bc5ae84056", "http_method": "POST", "path": "/summarize"}
+{"ts": "2026-12-19T11:35:40.885+00:00", "level": "INFO", "logger": "app.api.routes", "event": "summarize_request", "request_id": "cd67f6bc5ae84056", "chars": 189, "max_sentences": 2, "language": "auto"}
+{"ts": "2026-12-19T11:35:40.885+00:00", "level": "INFO", "logger": "app.services.summarizer", "event": "cache_miss", "request_id": "cd67f6bc5ae84056", "cache_key": "f0200cf48600"}
+{"ts": "2026-12-19T11:35:40.885+00:00", "level": "INFO", "logger": "app.services.summarizer", "event": "prompt_built", "request_id": "cd67f6bc5ae84056", "prompt_version": "v2", "input_chars": 189}
+{"ts": "2026-12-19T11:35:40.920+00:00", "level": "WARNING", "logger": "app.llm.client", "event": "llm_call_failed", "request_id": "cd67f6bc5ae84056", "attempt": 1, "max_attempts": 3, "error_type": "LLMNetworkError", "retryable": true, "latency_ms": 35}
+{"ts": "2026-12-19T11:35:41.241+00:00", "level": "WARNING", "logger": "app.llm.client", "event": "llm_call_failed", "request_id": "cd67f6bc5ae84056", "attempt": 2, "max_attempts": 3, "error_type": "LLMNetworkError", "retryable": true, "latency_ms": 20}
+{"ts": "2026-12-19T11:35:41.862+00:00", "level": "WARNING", "logger": "app.llm.client", "event": "llm_call_failed", "request_id": "cd67f6bc5ae84056", "attempt": 3, "max_attempts": 3, "error_type": "LLMNetworkError", "retryable": true, "latency_ms": 21}
+{"ts": "2026-12-19T11:35:41.862+00:00", "level": "ERROR", "logger": "app.services.summarizer", "event": "llm_pipeline_failed", "request_id": "cd67f6bc5ae84056", "error_type": "LLMNetworkError", "error": "Сетевая ошибка: ConnectError"}
+{"ts": "2026-12-19T11:35:41.863+00:00", "level": "WARNING", "logger": "app.services.summarizer", "event": "fallback_used", "request_id": "cd67f6bc5ae84056", "summary_chars": 97}
+{"ts": "2026-12-19T11:35:41.863+00:00", "level": "INFO", "logger": "app.main", "event": "request_completed", "request_id": "cd67f6bc5ae84056", "status": 200, "latency_ms": 979}

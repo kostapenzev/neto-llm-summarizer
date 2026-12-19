@@ -26,7 +26,7 @@ app/
 ├── llm/                    # LLM-модуль: prompts.py, client.py (таймауты, ретраи), errors.py
 ├── postprocess/            # cleaner.py (проверка и очистка ответа, fallback), text.py
 └── config/                 # settings.py (env), profiles.py (dev/prod)
-tests/                      # pytest (63 теста, покрытие ~99%)
+tests/                      # pytest (65 тестов, покрытие ~99%)
 scripts/                    # mock_llm_server.py, demo.sh
 .github/workflows/ci.yml    # CI: lint + tests + проверка зависимостей
 ```
@@ -53,7 +53,7 @@ Swagger UI (только в профиле `dev`): http://localhost:8000/docs
 
 ```bash
 curl -X POST localhost:8000/summarize -H 'Content-Type: application/json' -d '{
-  "text": "Python is a high-level programming language. It emphasizes code readability. It supports multiple paradigms.",
+  "text": "Python — это высокоуровневый язык программирования. Он делает упор на читаемость кода. Он поддерживает несколько парадигм.",
   "max_sentences": 2,
   "language": "auto"
 }'
@@ -61,22 +61,22 @@ curl -X POST localhost:8000/summarize -H 'Content-Type: application/json' -d '{
 
 **200 — успех**
 ```json
-{"summary": "Python is a high-level language that emphasizes readability.",
+{"summary": "Python — высокоуровневый язык с упором на читаемость кода.",
  "source": "llm", "cached": false, "degraded": false, "model": "gpt-4o-mini",
  "latency_ms": 1044, "request_id": "a4c7a7d9e871483f", "warning": null}
 ```
 
 **200 — fallback** (LLM недоступна / нет ключа / ключ отключён / пустой ответ модели)
 ```json
-{"summary": "Python is a high-level programming language. It emphasizes code readability.",
+{"summary": "Python — это высокоуровневый язык программирования. Он делает упор на читаемость кода.",
  "source": "fallback", "degraded": true, "model": null,
- "warning": "LLM unavailable: returned extractive summary (first sentences).", "...": "..."}
+ "warning": "LLM недоступна: возвращён экстрактивный пересказ (первые предложения).", "...": "..."}
 ```
 
 **422 — ошибка валидации**
 ```json
-{"error": {"code": "validation_error", "message": "text must be at least 20 characters",
-           "details": [{"field": "text", "message": "text must be at least 20 characters"}],
+{"error": {"code": "validation_error", "message": "Текст должен содержать не менее 20 символов",
+           "details": [{"field": "text", "message": "Текст должен содержать не менее 20 символов"}],
            "request_id": "5bc3af7e92e545d6"}}
 ```
 
@@ -88,7 +88,8 @@ curl -X POST localhost:8000/summarize -H 'Content-Type: application/json' -d '{
 | 503 | LLM недоступна и `FALLBACK_ENABLED=false` |
 | 500 | непредвиденная ошибка (детали только в логах) |
 
-Все ошибки имеют единый формат `{"error": {code, message, details, request_id}}`.
+Все ошибки имеют единый формат `{"error": {code, message, details, request_id}}`; `message` и `details[].message` — на русском,
+`code` — машинный идентификатор (`validation_error`, `llm_unavailable`, `llm_invalid_output`, `internal_error`, `http_error`).
 Заголовок `X-Request-ID` принимается от клиента или генерируется, возвращается в ответе и во всех логах.
 
 ### `GET /health` → `{"status": "ok", "env": "dev", "llm_configured": true}`
@@ -109,7 +110,7 @@ Fallback — экстрактивный: первые N предложений �
 
 ## Пост-обработка
 
-Удаляются markdown-разметка, маркеры списков, преамбулы («Summary:», «Вот краткое содержание:»),
+Удаляются markdown-разметка, маркеры списков, преамбулы («Краткое содержание:», «Вот краткое содержание:», а также англоязычные вроде «Summary:»),
 кавычки-обёртки, лишние пробелы; результат обрезается до `max_sentences` и `OUTPUT_MAX_CHARS`;
 пустой ответ → ошибка → fallback.
 

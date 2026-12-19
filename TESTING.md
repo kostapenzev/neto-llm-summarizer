@@ -1,6 +1,6 @@
 # Тестирование и подтверждение работоспособности
 
-Проверено: `ruff check .` ✅, `ruff format --check .` ✅, `pytest` → **63 passed**, покрытие **~99%**.
+Проверено: `ruff check .` ✅, `ruff format --check .` ✅, `pytest` → **65 passed**, покрытие **~99%**.
 Сквозной прогон на реально запущенном сервисе с mock-LLM — `docs/DEMO_RUN.txt`
 (воспроизводится командой `bash scripts/demo.sh`).
 

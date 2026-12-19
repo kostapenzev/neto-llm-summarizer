@@ -22,7 +22,7 @@ POST /summarize → api (Pydantic + длина) → services.SummarizerService
 
 ## Основные компоненты
 Эндпоинты `POST /summarize`, `GET /health`; LLM-клиент с ретраями; TTL-кеш с логами hit/miss;
-middleware `X-Request-ID`; CI (ruff + pytest 3.11/3.12 + `pip check` + smoke-импорт); 63 теста (~99% покрытия);
+middleware `X-Request-ID`; CI (ruff + pytest 3.11/3.12 + `pip check` + smoke-импорт); 65 тестов (~99% покрытия);
 mock-LLM и demo-скрипт; README, TESTING.md, `.env.example`.
 
 ## Чек-лист самопроверки
