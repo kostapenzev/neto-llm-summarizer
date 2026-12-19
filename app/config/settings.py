@@ -12,14 +12,15 @@ from app.config.profiles import PROFILES
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     app_env: Literal["dev", "prod"] = "dev"
 
     # Параметры LLM
     llm_api_key: SecretStr | None = None
     llm_base_url: str = "https://api.openai.com/v1"
-    llm_model: str = "gpt-4o-mini"
+    llm_model: str = "openai/gpt-oss-120b"
     llm_timeout_seconds: float = Field(20.0, gt=0)
     llm_max_retries: int = Field(2, ge=0, le=5)
     llm_retry_backoff_seconds: float = Field(0.5, ge=0)
