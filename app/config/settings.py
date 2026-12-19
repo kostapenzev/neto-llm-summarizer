@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["dev", "prod"] = "dev"
 
-    # LLM
+    # Параметры LLM
     llm_api_key: SecretStr | None = None
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-4o-mini"
@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     cache_ttl_seconds: float = Field(300.0, gt=0)
     cache_max_entries: int = Field(1000, ge=1)
 
-    # Fallback
+    # Резервный ответ (fallback)
     fallback_enabled: bool = True
 
     # Логи / документация (значения по умолчанию задаёт профиль)
