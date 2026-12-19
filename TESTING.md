@@ -1,6 +1,6 @@
 # Тестирование и подтверждение работоспособности
 
-Проверено: `ruff check .` ✅, `ruff format --check .` ✅, `pytest` → **65 passed**, покрытие **~99%**.
+Проверено: `ruff check .` ✅, `ruff format --check .` ✅, `pytest` → **66 passed**, покрытие **~99%**.
 Сквозной прогон на реально запущенном сервисе с mock-LLM — `docs/DEMO_RUN.txt`
 (воспроизводится командой `bash scripts/demo.sh`).
 
@@ -27,3 +27,13 @@
 
 Чтобы воспроизвести результаты: запустите `bash scripts/demo.sh` и сделайте скриншот терминала (или запишите экран).
 Сохраните в `docs/screenshots/`. Дополнительно можно сохранить скриншот зелёного CI на вкладке Actions.
+
+## Скриншоты
+![Успех](docs/screenshots/01-success.png)
+![Cache hit](docs/screenshots/02-cache-hit.png)
+![Ошибка 422](docs/screenshots/03-validation-422.png)
+![Fallback](docs/screenshots/04-fallback.png)
+![Логи](docs/screenshots/05-logs.png)
+![CI](docs/screenshots/06-ci-green.png)
+![Swagger UI](docs/screenshots/07-swagger.png)
+![Fallback 503](docs/screenshots/08-fallback-disabled-503.png)
