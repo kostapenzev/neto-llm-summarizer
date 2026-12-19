@@ -12,7 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api.routes import router
+from app.api.routes import TAG_SUMMARIZE, TAG_SYSTEM, router
 from app.config.settings import Settings, get_settings
 from app.errors import InputValidationError, UpstreamError
 from app.llm.client import LLMClient
@@ -72,6 +72,16 @@ def create_app(
     app = FastAPI(
         title="LLM-суммаризатор",
         version="1.0.0",
+        description=(
+            "Сервис суммаризации текста на базе LLM. При недоступности модели возвращает "
+            "резервный ответ (fallback) вместо ошибки.\n\n"
+            "Все ошибки имеют единый формат "
+            '`{"error": {code, message, details, request_id}}`.'
+        ),
+        openapi_tags=[
+            {"name": TAG_SUMMARIZE, "description": "Обработка текста с помощью LLM."},
+            {"name": TAG_SYSTEM, "description": "Служебные эндпоинты."},
+        ],
         docs_url="/docs" if settings.docs_enabled else None,
         redoc_url=None,
         openapi_url="/openapi.json" if settings.docs_enabled else None,
