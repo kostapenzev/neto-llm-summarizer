@@ -6,10 +6,12 @@ class InputValidationError(Exception):
 
     def __init__(self, message: str, field: str | None = None) -> None:
         super().__init__(message)
+        # Эти поля используются HTTP-обработчиком для единого формата ошибки.
         self.message = message
         self.field = field
 
 
+# Общая базовая ошибка внешнего провайдера с метаданными HTTP-ответа.
 class UpstreamError(Exception):
     """Внешняя модель недоступна или вернула непригодный ответ."""
 

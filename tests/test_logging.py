@@ -4,6 +4,7 @@ import logging
 from app.logging_config import JsonFormatter, request_id_ctx
 
 
+# Проверяем сериализацию стандартных полей, контекста запроса и пользовательских метаданных.
 def test_json_formatter_outputs_structured_record():
     record = logging.LogRecord("app.x", logging.INFO, __file__, 1, "cache_hit", (), None)
     record.cache_key = "abc"

@@ -27,7 +27,8 @@ def clean_summary(raw: object, *, max_sentences: int, max_chars: int, min_chars:
     if not isinstance(raw, str) or not raw.strip():
         raise InvalidLLMOutputError("Модель вернула пустой ответ")
 
-    text = html.unescape(raw.replace("\r", ""))  # модель могла повторить экранирование из промпта
+    # Модель могла повторить экранирование из промпта; восстановим исходные символы.
+    text = html.unescape(raw.replace("\r", ""))
     text = re.sub(r"```[a-zA-Z]*", "", text)
     lines = [_LIST_MARKER.sub("", line).strip() for line in text.split("\n")]
     text = " ".join(line for line in lines if line)
@@ -37,6 +38,7 @@ def clean_summary(raw: object, *, max_sentences: int, max_chars: int, min_chars:
     text = normalize_whitespace(text).strip('"“”«»').strip()
 
     sentences = split_sentences(text)
+    # Ограничения применяются после очистки форматирования модели.
     text = " ".join(sentences[:max_sentences])
     text = truncate(text, max_chars)
 
@@ -47,5 +49,6 @@ def clean_summary(raw: object, *, max_sentences: int, max_chars: int, min_chars:
 
 def fallback_summary(source: str, *, max_sentences: int, max_chars: int) -> str:
     """Экстрактивная суммаризация без LLM: первые N предложений исходного текста."""
+    # Резервный режим выбирает готовые предложения исходника, не вызывая модель.
     sentences = split_sentences(normalize_whitespace(source))
     return truncate(" ".join(sentences[:max_sentences]), max_chars)

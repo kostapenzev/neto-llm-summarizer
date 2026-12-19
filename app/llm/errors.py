@@ -3,6 +3,7 @@
 from app.errors import UpstreamError
 
 
+# Ошибки LLM сохраняют общий контракт ошибок внешнего сервиса.
 class LLMError(UpstreamError):
     pass
 

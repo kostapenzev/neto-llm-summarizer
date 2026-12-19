@@ -4,12 +4,15 @@
 set -u
 cd "$(dirname "$0")/.."
 mkdir -p logs
+# Запросы демонстрации используют один и тот же пример для проверки кеша.
 TEXT='Python — это высокоуровневый язык программирования. Он делает упор на читаемость и простоту кода. Он поддерживает несколько парадигм программирования. У него большая стандартная библиотека.'
+# Форматируем JSON и печатаем HTTP-статус с длительностью запроса.
 pj() { python -m json.tool --no-ensure-ascii; }
 req() { curl -s -w '\nHTTP %{http_code}  time=%{time_total}s\n' -X POST "$1/summarize" -H 'Content-Type: application/json' -d "$2"; }
 
 export APP_ENV=prod LOG_LEVEL=INFO
 export LLM_API_KEY=demo-key LLM_BASE_URL=http://127.0.0.1:9001/v1 MOCK_DELAY_SECONDS=1.0
+# Поднимаем тестовую модель, основной сервис и отдельный экземпляр с недоступной сетью.
 uvicorn scripts.mock_llm_server:app --port 9001 --log-level warning >logs/mock.log 2>&1 &
 P1=$!
 uvicorn app.main:app --port 8000 --log-level warning >logs/service.log 2>&1 &

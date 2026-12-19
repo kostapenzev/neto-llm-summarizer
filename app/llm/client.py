@@ -49,6 +49,7 @@ class LLMClient:
         if not self._s.has_api_key:
             raise LLMNotConfiguredError("Не задан LLM_API_KEY")
 
+        # Число попыток включает первоначальный вызов; задержка растёт экспоненциально.
         attempts = self._s.llm_max_retries + 1
         last: LLMError | None = None
         for attempt in range(1, attempts + 1):
@@ -87,6 +88,7 @@ class LLMClient:
         raise last
 
     async def _call_once(self, messages: list[dict[str, str]]) -> LLMResult:
+        # Используется совместимый с OpenAI маршрут и минимальный набор параметров запроса.
         url = self._s.llm_base_url.rstrip("/") + "/chat/completions"
         headers = {"Authorization": f"Bearer {self._s.llm_api_key.get_secret_value()}"}  # type: ignore[union-attr]
         payload = {
@@ -106,6 +108,7 @@ class LLMClient:
             raise LLMNetworkError(f"Сетевая ошибка: {type(exc).__name__}") from exc
 
         status = resp.status_code
+        # Ошибки авторизации и запроса не повторяются, временные серверные сбои — повторяются.
         if status in (401, 403):
             raise LLMAuthError(f"LLM отклонила учётные данные (HTTP {status})")
         if status == 429 or status >= 500:
@@ -114,6 +117,7 @@ class LLMClient:
             raise LLMRequestError(f"LLM отклонила запрос (HTTP {status})")
 
         try:
+            # Извлекаем необходимые поля; неверный формат превращаем в типизированную ошибку.
             data = resp.json()
             text = data["choices"][0]["message"]["content"]
             usage = data.get("usage") or {}

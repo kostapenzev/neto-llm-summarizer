@@ -10,6 +10,7 @@ _EXAMPLE_TEXT = (
 )
 
 
+# Модель запроса также задаёт ограничения и примеры для OpenAPI.
 class SummarizeRequest(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -40,9 +41,11 @@ class SummarizeRequest(BaseModel):
     @field_validator("text")
     @classmethod
     def _strip(cls, v: str) -> str:
+        # Убираем внешние пробелы до бизнес-валидации и обработки текста.
         return v.strip()
 
 
+# Схемы ответа фиксируют публичный формат результата и ошибок.
 class SummarizeResponse(BaseModel):
     model_config = ConfigDict(title="Ответ суммаризации")
 

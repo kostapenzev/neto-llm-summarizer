@@ -50,6 +50,7 @@ def _translate_validation_error(err: dict) -> str:
 
 
 def _error(request: Request, status: int, code: str, message: str, details=None) -> JSONResponse:
+    # Все обработчики ошибок используют единый конверт с идентификатором запроса.
     body = {
         "error": {
             "code": code,
@@ -87,6 +88,7 @@ def create_app(
         openapi_url="/openapi.json" if settings.docs_enabled else None,
     )
     app.state.settings = settings
+    # Зависимости приложения хранятся в state, чтобы их можно было заменить в тестах.
     app.state.service = SummarizerService(
         settings,
         llm_client or LLMClient(settings),
@@ -96,6 +98,7 @@ def create_app(
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):
+        # Принимаем только безопасный формат ID; иначе генерируем новый.
         incoming = request.headers.get("X-Request-ID", "")
         rid = incoming if _RID_OK.match(incoming) else uuid.uuid4().hex[:16]
         request.state.request_id = rid
@@ -122,6 +125,7 @@ def create_app(
 
     @app.exception_handler(RequestValidationError)
     async def on_schema_error(request: Request, exc: RequestValidationError):
+        # Ошибки схемы преобразуются в локализованные детали единого формата.
         details = [
             {
                 "field": "body"

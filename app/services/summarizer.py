@@ -46,6 +46,7 @@ class SummarizerService:
         def elapsed() -> int:
             return round((time.perf_counter() - started) * 1000)
 
+        # Нормализация обеспечивает единый кеш-ключ для текста с разными пробелами.
         normalized = normalize_whitespace(text)
         key = make_cache_key(
             v=PROMPT_VERSION,
@@ -58,6 +59,7 @@ class SummarizerService:
         if self._cache is not None:
             hit = self._cache.get(key)
             if hit is not None:
+                # Кешированный результат не требует формирования промпта или вызова LLM.
                 logger.info("cache_hit", extra={"cache_key": key[:12]})
                 return SummaryResult(hit["summary"], "cache", hit["model"], False, elapsed())
             logger.info("cache_miss", extra={"cache_key": key[:12]})
@@ -88,6 +90,7 @@ class SummarizerService:
             )
             if not self._s.fallback_enabled:
                 raise
+            # При включённом fallback возвращаем первые предложения и не кешируем их.
             fb = fallback_summary(
                 normalized, max_sentences=max_sentences, max_chars=self._s.output_max_chars
             )
@@ -102,6 +105,7 @@ class SummarizerService:
             )
 
         if self._cache is not None:
+            # В кеш попадают только очищенные ответы, успешно полученные от модели.
             self._cache.set(key, {"summary": summary, "model": llm_result.model})
         logger.info("summary_ready", extra={"summary_chars": len(summary), "source": "llm"})
         return SummaryResult(summary, "llm", llm_result.model, False, elapsed())

@@ -47,6 +47,7 @@ SUMMARIZE_RESPONSES = {
     tags=[TAG_SYSTEM],
 )
 async def health(request: Request) -> HealthResponse:
+    # Проверка сообщает состояние конфигурации, не выполняя запрос к LLM.
     s = request.app.state.settings
     return HealthResponse(status="ok", env=s.app_env, llm_configured=s.has_api_key)
 
@@ -73,6 +74,7 @@ async def health(request: Request) -> HealthResponse:
 async def summarize(payload: SummarizeRequest, request: Request) -> SummarizeResponse:
     s = request.app.state.settings
     n = len(payload.text)
+    # Бизнес-ограничения длины берутся из настроек, а не задаются в схеме API.
     if n < s.input_min_chars:
         raise InputValidationError(
             f"Текст должен содержать не менее {s.input_min_chars} символов", "text"
@@ -89,6 +91,7 @@ async def summarize(payload: SummarizeRequest, request: Request) -> SummarizeRes
     result = await request.app.state.service.summarize(
         payload.text, payload.max_sentences, payload.language
     )
+    # Источник ответа определяет, был ли использован кеш; fallback отмечается отдельно.
     return SummarizeResponse(
         summary=result.summary,
         source=result.source,

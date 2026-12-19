@@ -25,6 +25,7 @@ _LANG = {
 }
 
 
+# Системная инструкция отделяет правила обработки от переданного документа.
 def build_messages(text: str, max_sentences: int, language: str) -> list[dict[str, str]]:
     # Экранируем <, > и &: документ не сможет закрыть тег <text> и «выйти» из области данных.
     safe_text = html.escape(text, quote=False)
@@ -34,6 +35,7 @@ def build_messages(text: str, max_sentences: int, language: str) -> list[dict[st
         f"Язык ответа: {_LANG.get(language, _LANG['auto'])}.\n\n"
         f"<text>\n{safe_text}\n</text>"
     )
+    # Роли передаются отдельно, как ожидает chat/completions API.
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user},

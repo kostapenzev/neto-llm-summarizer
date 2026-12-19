@@ -47,6 +47,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _apply_profile(self) -> Settings:
+        # Значения профиля заполняют только поля, не заданные явно в окружении.
         for name, value in PROFILES[self.app_env].items():
             if name not in self.model_fields_set:
                 setattr(self, name, value)
@@ -54,9 +55,11 @@ class Settings(BaseSettings):
 
     @property
     def has_api_key(self) -> bool:
+        # Пустой после удаления пробелов ключ не считается настроенным.
         return bool(self.llm_api_key and self.llm_api_key.get_secret_value().strip())
 
 
 @lru_cache
 def get_settings() -> Settings:
+    # Кешируем настройки, чтобы все компоненты приложения использовали один экземпляр.
     return Settings()

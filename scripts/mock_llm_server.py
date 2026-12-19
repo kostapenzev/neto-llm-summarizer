@@ -11,11 +11,13 @@ import re
 from fastapi import FastAPI, Header, HTTPException, Request
 
 app = FastAPI(title="mock-llm")
+# Задержка позволяет в демо наблюдать время ответа и преимущество кеша.
 DELAY = float(os.getenv("MOCK_DELAY_SECONDS", "1.0"))
 
 
 @app.post("/v1/chat/completions")
 async def chat(request: Request, authorization: str | None = Header(default=None)):
+    # Mock сохраняет базовые проверки авторизации и форматирует ответ как chat/completions.
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(401, "ключ API не передан")
     body = await request.json()

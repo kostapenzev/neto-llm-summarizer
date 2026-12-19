@@ -5,6 +5,7 @@ from app.postprocess.cleaner import InvalidLLMOutputError, clean_summary, fallba
 KW = dict(max_sentences=3, max_chars=500, min_chars=10)
 
 
+# Табличные примеры проверяют очистку формата и лишнего текста ответа модели.
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [

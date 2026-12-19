@@ -15,6 +15,7 @@ class Clock:
         return self.now
 
 
+# Проверки срока жизни и вытеснения записей кеша.
 def test_ttl_expiry():
     clock = Clock()
     cache = TTLCache(ttl_seconds=10, max_entries=10, clock=clock)

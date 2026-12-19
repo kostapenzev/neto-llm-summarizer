@@ -17,11 +17,13 @@ _MARK = "_app_handler"
 
 
 def _extras(record: logging.LogRecord) -> dict:
+    # В структурированное поле попадают только атрибуты, добавленные вызывающим кодом.
     return {k: v for k, v in record.__dict__.items() if k not in _STANDARD_ATTRS}
 
 
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
+        # Общие поля и контекст запроса формируют одинаковую основу каждой записи.
         payload = {
             "ts": datetime.fromtimestamp(record.created, tz=UTC).isoformat(timespec="milliseconds"),
             "level": record.levelname,
@@ -52,6 +54,7 @@ class TextFormatter(logging.Formatter):
 def configure_logging(level: str, fmt: str) -> None:
     """Настраивает логгер 'app'. Идемпотентно: повторный вызов заменяет свой handler."""
     logger = logging.getLogger("app")
+    # Удаляем только handler этого модуля, не затрагивая обработчики других компонентов.
     for h in list(logger.handlers):
         if getattr(h, _MARK, False):
             logger.removeHandler(h)

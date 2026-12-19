@@ -2,6 +2,7 @@
 
 from typing import Any
 
+# Профиль задаёт безопасные значения по умолчанию для каждого окружения.
 PROFILES: dict[str, dict[str, Any]] = {
     "dev": {
         "log_level": "DEBUG",

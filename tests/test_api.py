@@ -9,6 +9,7 @@ from tests.conftest import LONG_TEXT, FakeLLM
 URL = "/summarize"
 
 
+# Проверки контракта HTTP API: здоровье сервиса и штатный ответ.
 def test_health(client):
     r = client.get("/health")
     assert r.status_code == 200
@@ -42,6 +43,7 @@ def test_valid_request_returns_summary(client, fake_llm):
         {"text": 123},
     ],
 )
+# Некорректные данные отклоняются до вызова внешней модели.
 def test_invalid_input_returns_422(client, fake_llm, payload):
     r = client.post(URL, json=payload)
     assert r.status_code == 422

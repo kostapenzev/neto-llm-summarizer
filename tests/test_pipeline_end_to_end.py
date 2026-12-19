@@ -8,6 +8,7 @@ from app.main import create_app
 from tests.conftest import LONG_TEXT, make_settings
 
 
+# Собирает приложение с реальным клиентом и подменённым сетевым транспортом.
 def build(handler, **settings_kw):
     s = make_settings(**settings_kw)
 

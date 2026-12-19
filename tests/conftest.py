@@ -12,6 +12,7 @@ LONG_TEXT = (
 )
 
 
+# Подмена LLM позволяет тестировать API, не выполняя внешних запросов.
 class FakeLLM:
     def __init__(self, text="Python — читаемый мультипарадигменный язык.", error=None):
         self.text, self.error, self.calls = text, error, 0
@@ -24,6 +25,7 @@ class FakeLLM:
 
 
 def make_settings(**overrides) -> Settings:
+    # Тесты не читают локальный .env и задают только необходимые настройки.
     base = dict(
         app_env="dev",
         llm_api_key="test-key",
