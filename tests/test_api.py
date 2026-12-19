@@ -148,3 +148,19 @@ def test_prod_profile_hides_docs_and_uses_json_logs():
     assert dev.docs_enabled is True and dev.log_level == "DEBUG"
     # явная переменная имеет приоритет над профилем
     assert Settings(_env_file=None, app_env="dev", log_level="ERROR").log_level == "ERROR"
+
+
+def test_openapi_is_documented_in_russian(client):
+    spec = client.get("/openapi.json").json()
+    post = spec["paths"]["/summarize"]["post"]
+    assert post["summary"] == "Суммаризация текста"
+    assert post["tags"] == ["Суммаризация"]
+    assert set(post["responses"]) == {"200", "422", "500", "502", "503"}
+    for code, resp in post["responses"].items():
+        assert any("а" <= ch.lower() <= "я" for ch in resp["description"]), code
+    # автоматические английские подписи FastAPI не должны просачиваться
+    raw = client.get("/openapi.json").text
+    for english in ("Successful Response", "Validation Error", "Unprocessable"):
+        assert english not in raw
+    props = spec["components"]["schemas"]["SummarizeResponse"]["properties"]
+    assert all(p.get("description") for p in props.values())

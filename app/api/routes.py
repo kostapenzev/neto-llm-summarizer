@@ -4,28 +4,71 @@ import logging
 
 from fastapi import APIRouter, Request
 
-from app.api.schemas import ErrorResponse, SummarizeRequest, SummarizeResponse
+from app.api.schemas import ErrorResponse, HealthResponse, SummarizeRequest, SummarizeResponse
 from app.errors import InputValidationError
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+TAG_SUMMARIZE = "Суммаризация"
+TAG_SYSTEM = "Служебные"
 
-@router.get("/health", tags=["system"])
-async def health(request: Request) -> dict:
+SUMMARIZE_RESPONSES = {
+    422: {
+        "model": ErrorResponse,
+        "description": (
+            "Ошибка валидации входных данных: нет обязательного поля, текст слишком короткий "
+            "или длинный, значение вне допустимого диапазона, лишнее поле, некорректный JSON."
+        ),
+    },
+    500: {
+        "model": ErrorResponse,
+        "description": "Непредвиденная внутренняя ошибка сервера (подробности только в логах).",
+    },
+    502: {
+        "model": ErrorResponse,
+        "description": (
+            "Модель вернула непригодный ответ. Возвращается только при `FALLBACK_ENABLED=false`."
+        ),
+    },
+    503: {
+        "model": ErrorResponse,
+        "description": "LLM недоступна. Возвращается только при `FALLBACK_ENABLED=false`.",
+    },
+}
+
+
+@router.get(
+    "/health",
+    response_model=HealthResponse,
+    summary="Проверка работоспособности",
+    description="Возвращает состояние сервиса. Не обращается к внешней LLM.",
+    response_description="Сервис работает.",
+    tags=[TAG_SYSTEM],
+)
+async def health(request: Request) -> HealthResponse:
     s = request.app.state.settings
-    return {"status": "ok", "env": s.app_env, "llm_configured": s.has_api_key}
+    return HealthResponse(status="ok", env=s.app_env, llm_configured=s.has_api_key)
 
 
 @router.post(
     "/summarize",
     response_model=SummarizeResponse,
-    responses={
-        422: {"model": ErrorResponse},
-        502: {"model": ErrorResponse},
-        503: {"model": ErrorResponse},
-    },
-    tags=["summarize"],
+    summary="Суммаризация текста",
+    description=(
+        "Возвращает краткое изложение переданного текста.\n\n"
+        "Порядок обработки: валидация → поиск в кеше → формирование промпта → вызов LLM "
+        "(с таймаутом и повторами) → очистка ответа.\n\n"
+        "Если LLM недоступна, сервис не падает, а возвращает **резервный пересказ** "
+        "(первые предложения текста): `source = fallback`, `degraded = true`. "
+        "Такой ответ не кешируется."
+    ),
+    response_description=(
+        "Успешный ответ. Поле `source` показывает, откуда взят пересказ: "
+        "`llm`, `cache` или `fallback`."
+    ),
+    responses=SUMMARIZE_RESPONSES,
+    tags=[TAG_SUMMARIZE],
 )
 async def summarize(payload: SummarizeRequest, request: Request) -> SummarizeResponse:
     s = request.app.state.settings
